@@ -167,3 +167,24 @@ dialog p,dialog ul{color:#526e5c}
 .resume-cta .text-link{margin-top:9px}
 @media(max-width:850px){.experience-item{grid-template-columns:1fr;gap:16px}.experience-meta{flex-direction:row;align-items:center}.detail-grid,.resume-panel{grid-template-columns:1fr}}
 @media(max-width:700px){.experience-item,.detail-card{padding:23px}.resume-panel{padding:24px}.nav-links a{font-size:14px}}
+
+/* Portfolio motion */
+.reading-progress{position:fixed;inset:0 0 auto;height:3px;background:#bd8b13;transform:scaleX(var(--read,0));transform-origin:left;z-index:30;pointer-events:none}
+.nav-links a{position:relative}
+.nav-links a::after{content:"";position:absolute;inset:auto 0 -5px;height:2px;background:#bd8b13;transform:scaleX(0);transform-origin:left}
+.nav-links a:is(:focus-visible,:hover,[aria-current])::after{transform:scaleX(1)}
+.section{scroll-margin-top:70px}
+.experience-list{position:relative;padding-left:14px;border-left:1px solid #dce7de}
+.experience-list::before{content:"";position:absolute;inset:0 auto 0 -1px;width:2px;background:#bd8b13;transform-origin:top;transform:scaleY(var(--timeline,1))}
+.result-number{font-variant-numeric:tabular-nums;color:#154734}
+.hero-visual::before{content:"";position:absolute;inset:0 -3%;z-index:-1;background:linear-gradient(#15473418 1px,transparent 1px),linear-gradient(90deg,#15473418 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse,black 45%,transparent 72%)}
+.project-card:is(:hover,:focus-within){border-color:#bd8b13;box-shadow:0 12px 26px #15473416}
+.button span{display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+.nav-links a::after,.button span,.filter,.project-card,.mini-window{transition:transform .22s ease,box-shadow .22s,border-color .22s,background-color .22s,color .22s}
+.button:is(:hover,:focus-visible) span{transform:translate(2px,-2px)}
+.project-card:is(:hover,:focus-within) .mini-window{transform:scale(1.025)}
+.hero-visual::before{animation:grid-settle 1.2s ease-out}
+@keyframes grid-settle{from{background-position:0 12px;opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.reading-progress{display:none}.button:hover,.project-card:hover{transform:none}}
