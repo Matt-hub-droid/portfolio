@@ -81,3 +81,65 @@ document.querySelector('#year').textContent=new Date().getFullYear();
 const toggle=document.querySelector('.menu-toggle');const nav=document.querySelector('.nav-links');
 toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close menu':'Open menu')});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open menu')}));
+
+// Keep navigation in document order even when projects appear first.
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const sections = [...document.querySelectorAll('.section[id]')];
+  const timeline = document.querySelector('.experience-list');
+  const clamp = x => Math.min(1, Math.max(0, x));
+  function update() {
+    const distance = document.documentElement.scrollHeight - innerHeight;
+    const progress = clamp(scrollY / Math.max(distance, 1));
+    const current = progress === 1 ? sections.at(-1) :
+      sections.filter(s => s.getBoundingClientRect().top <= innerHeight * .35).pop();
+    const box = timeline.getBoundingClientRect();
+    timeline.style.setProperty('--timeline', reduced.matches ? 1 : clamp((innerHeight*.8-box.top)/box.height));
+    document.documentElement.style.setProperty('--read',progress);
+    nav.querySelectorAll('a[href^="#"]').forEach(a => {
+      if (a.hash === '#' + current?.id) a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  reduced.addEventListener('change',update);
+  new ResizeObserver(update).observe(document.body);
+  update();
+
+  const observer = new IntersectionObserver(entries => {
+    for (const {target: el,isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(el);
+      if (reduced.matches) continue;
+      const delay = Math.min(4,[...el.parentElement.children].indexOf(el))*55;
+      if (el.matches('.result-number,.metric strong')) {
+        const node = el.firstChild;
+        const original = node.data;
+        const start = performance.now();
+        function count(now) {
+          const t = reduced.matches ? 1 : clamp((now-start)/650);
+          node.data = String(Math.round(Number(original)*(1-(1-t)**3))).padStart(original.length,'0');
+          if (t<1) requestAnimationFrame(count);
+        }
+        requestAnimationFrame(count);
+      } else {
+        el.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],
+          {duration:430,delay,fill:'backwards',easing:'ease-out'});
+        el.querySelectorAll('svg path[fill="none"]').forEach(line => {
+          const length = line.getTotalLength();
+          line.animate([{strokeDasharray:String(length),strokeDashoffset:String(length)},
+            {strokeDasharray:String(length),strokeDashoffset:'0'}],{duration:1050,delay,fill:'backwards'});
+        });
+        el.querySelectorAll('.mini-bars b').forEach((bar,i) =>
+          bar.animate([{transform:'scaleY(0)',transformOrigin:'bottom'},{transform:'scaleY(1)',transformOrigin:'bottom'}],
+            {duration:450,delay:delay+i*45,fill:'backwards'}));
+      }
+    }
+  });
+  document.querySelectorAll('.hero-copy > *, .hero-visual, .metric strong, .section-top, .result-number, .experience-item, .skill-card, .resume-panel, .contact-panel, .about-copy, .education-card, .project-card').forEach(el=>observer.observe(el));
+  new MutationObserver(records => records.forEach(record => {
+    record.removedNodes.forEach(el=>{if(el.nodeType===1) observer.unobserve(el)});
+    record.addedNodes.forEach(el=>{if(el.nodeType===1) observer.observe(el)});
+  })).observe(document.querySelector('.project-grid'),{childList:true});
+})();
