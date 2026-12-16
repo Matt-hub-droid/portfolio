@@ -84,6 +84,27 @@ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classLi
 
 // Keep navigation in document order even when projects appear first.
 (() => {
+  if (!document.querySelector('.reading-progress')) {
+    const progress = document.createElement('div');
+    progress.className = 'reading-progress';
+    progress.setAttribute('aria-hidden','true');
+    document.body.prepend(progress);
+  }
+  if (!document.querySelector('.result-number')) {
+    document.querySelectorAll('.experience-item:first-child .experience-main :is(p,li)').forEach(row => {
+      for (const node of [...row.childNodes]) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
+        const match = /\b\d+(?=%| rental properties)/.exec(node.data);
+        if (!match) continue;
+        const number = node.splitText(match.index);
+        number.splitText(match[0].length);
+        const label = document.createElement('strong');
+        label.className = 'result-number';
+        number.replaceWith(label);
+        label.append(number);
+      }
+    });
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const sections = [...document.querySelectorAll('.section[id]')];
   const timeline = document.querySelector('.experience-list');
